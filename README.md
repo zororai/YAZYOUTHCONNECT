@@ -88,6 +88,18 @@ To call protected endpoints, log in, copy `data.access`, click **Authorize** and
 | CRUD | `/api/v1/admin/faqs-categories/`, `/api/v1/admin/faqs/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: faq_management |
 | GET | `/api/v1/admin/provinces/`, `districts/`, `provinces-with-districts/` | admin: service_locator |
 | CRUD | `/api/v1/admin/service-locators/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: service_locator |
+| GET | `/api/v1/quiz-categories/`, `/api/v1/questions/{category_id}/`, `/api/v1/leaderboard/` | user |
+| GET / POST | `/api/v1/submit-score/` | user |
+| GET | `/api/v1/jobs/`, `/api/v1/scholarships/`, `/api/v1/ngo-grants/` | user |
+| POST | `/api/v1/jobs/bookmarks/{job_id}/` | user |
+| GET | `/api/v1/services/` | user |
+| GET / POST | `/api/v1/dial-a-service/` (`?date`, `?month`, `?year`) | user |
+| GET | `/api/v1/admin/quiz/categories/` | admin: quiz_management |
+| CRUD | `/api/v1/admin/quiz/question/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: quiz_management |
+| CRUD | `/api/v1/admin/jobs/` (+ `{pk}/`, `{pk}/toggle-status/`, `trending/{pk}/toggle-status/`) | admin: opportunity_management |
+| CRUD | `/api/v1/admin/scholarships/`, `/api/v1/admin/ngo-grants/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: opportunity_management |
+| CRUD | `/api/v1/admin/services/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: dial_a_service |
+| GET · DELETE | `/api/v1/admin/dial-service-requests/` · `{pk}/` | admin: dial_a_service |
 
 "CRUD" = list (GET) + create (POST) on the collection; GET / PUT / PATCH / DELETE on `{pk}/`.
 "admin: X" = superuser, or active staff with the X module permission for that HTTP method.
@@ -117,7 +129,7 @@ Errors: `{ "success": false, "message": "...", "status_code": 400 }`.
 - When pointing at the existing production database, set `JPA_DDL_AUTO=none` (or `validate`).
 - JWTs issued by the Django app are **not** accepted; users log in again once.
 - Data the Django app managed only through Django admin (`/secret-admin/`) has no API here.
-  Provinces and districts must already be in the database. On an empty database the
+  Provinces, districts and quiz categories must already be in the database. On an empty database the
   helpline row and its four social links are created automatically.
 
 ## Project layout
@@ -127,8 +139,12 @@ src/main/java/com/yaz/youthconnect
 ├── common/     Response envelope, errors, validators, pagination, DRF-style CRUD/search helpers, media storage
 ├── config/     Security, CORS, Swagger/OpenAPI, web config
 ├── content/    Helpline, knowledge base, quotes, words, FAQs (admin + app endpoints)
+├── dialaservice/ Service categories, dial-a-service requests, admin email notification
 ├── integrations/ Email (SMTP + Thymeleaf templates), SMS (Twilio REST)
 ├── locations/  Provinces, districts, service locators
+├── opportunities/ Jobs (+ pins), scholarships, NGO grants
+├── quiz/       Quiz categories, questions, options, scores, leaderboard
+├── reminders/  Medication reminders (entity; endpoints in phase 6)
 ├── security/   JWT service + filter, Django-compatible password encoder, admin module permissions
 ├── staff/      Staff members + per-module permissions
 └── users/      Users, OTP, /api/v1/auth/* and /api/v1/delete-account/
@@ -143,6 +159,6 @@ The port is delivered in phases, each pushed as its own commit:
 | 1 | Foundation: project, config, Swagger, response envelope, errors, pagination, JWT security | ✅ |
 | 2 | Users & auth: `/api/v1/auth/*`, email + SMS (Twilio) OTP | ✅ |
 | 3 | Content: knowledge base, quotes, words, FAQs, helpline + social links, image upload, user management, provinces/districts, service locators, `/details/`, likes & bookmarks | ✅ |
-| 4 | Quizzes & leaderboard, jobs, scholarships, NGO grants (+ bookmarks), services, dial-a-service | ⏳ |
+| 4 | Quizzes & leaderboard, jobs, scholarships, NGO grants (+ pins), services, dial-a-service (+ admin email) | ✅ |
 | 5 | Courses, modules, course/module quizzes, progress, certificates, OpenAI chatbot & quiz generation | ⏳ |
 | 6 | Device tokens, medication reminders + scheduler, Firebase push, dashboard, staff permissions, Docker | ⏳ |

@@ -104,7 +104,10 @@ public class LocationMapper {
         m.put("province", s.getProvince().getId());
         m.put("province_name", s.getProvince().getName());
         m.put("district", s.getDistrict() == null ? null : s.getDistrict().getId());
-        m.put("district_name", s.getDistrict() == null ? null : s.getDistrict().getName());
+        if (s.getDistrict() != null) {
+            // DRF omits CharField(source="district.name") when district is null
+            m.put("district_name", s.getDistrict().getName());
+        }
         m.put("latitude", Json.decimal(s.getLatitude(), 8));
         m.put("longitude", Json.decimal(s.getLongitude(), 8));
         m.put("whatsapp_url", s.getWhatsappUrl());

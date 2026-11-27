@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Dial-A-Service Request</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .email-container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 300;
+        }
+        .content {
+            padding: 30px 20px;
+        }
+        .request-info {
+            background-color: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .info-row {
+            display: flex;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #555;
+            min-width: 120px;
+            margin-right: 10px;
+        }
+        .info-value {
+            color: #333;
+            flex: 1;
+        }
+        .highlight {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            border-left: 4px solid #2196f3;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #667eea;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .btn:hover {
+            background-color: #5a6fd8;
+        }
+        .urgent {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+        .status-active {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        .status-inactive {
+            color: #f44336;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <h1>🔔 New Dial-A-Service Request</h1>
+            <p style="margin: 10px 0 0 0; opacity: 0.9;">Youth Connect Platform</p>
+        </div>
+        
+        <div class="content">
+            <p>Hello Admin,</p>
+            
+            <p>A new service request has been submitted through the Dial-A-Service feature. Please review the details below:</p>
+            
+            <div class="request-info">
+                <h3 style="margin-top: 0; color: #667eea;">📋 Request Details</h3>
+                
+                <div class="info-row">
+                    <span class="info-label">Request ID:</span>
+                    <span class="info-value">#[[${dial_service.id}]]</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">Customer Name:</span>
+                    <span class="info-value">[[${dial_service.name}]]</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">Phone Number:</span>
+                    <span class="info-value">[[${dial_service.phone_number}]]</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">User Account:</span>
+                    <span class="info-value">[[${user.full_name}]] ([[${user.email}]])</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">Service Category:</span>
+                    <span class="info-value">[[${category.name}]]</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">Service Description:</span>
+                    <span class="info-value">[[${dial_service.service}]]</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">Preferred Date:</span>
+                    <span class="info-value">[[${service_date}]]</span>
+                </div>
+                
+                <th:block th:if="${province != null}">
+                <div class="info-row">
+                    <span class="info-label">Province:</span>
+                    <span class="info-value">[[${province.name}]]</span>
+                </div>
+                </th:block>
+                
+                <th:block th:if="${district != null}">
+                <div class="info-row">
+                    <span class="info-label">District:</span>
+                    <span class="info-value">[[${district.name}]]</span>
+                </div>
+                </th:block>
+                
+                <div class="info-row">
+                    <span class="info-label">Request Status:</span>
+                    <span class="info-value status-active">Active</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">Submitted On:</span>
+                    <span class="info-value">[[${request_date}]]</span>
+                </div>
+            </div>
+            
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated notification from Youth Connect Platform.</p>
+            <p>Please do not reply to this email. Contact the customer directly using the provided phone number.</p>
+            <p style="margin-top: 15px; font-size: 12px; color: #999;">
+                © [[${year}]] Youth Connect. All rights reserved.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

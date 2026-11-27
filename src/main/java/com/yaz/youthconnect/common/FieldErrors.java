@@ -245,6 +245,50 @@ public class FieldErrors {
         return value;
     }
 
+    /** DRF DateField (YYYY-MM-DD). */
+    public java.time.LocalDate date(RequestData data, String key, boolean required, boolean allowNull,
+                                    boolean partial) {
+        if (!data.has(key)) {
+            if (required && !partial) {
+                add(REQUIRED);
+            }
+            return null;
+        }
+        if (data.isBlankValue(key)) {
+            if (!allowNull) {
+                add(data.get(key) == null ? NULL : INVALID_DATE);
+            }
+            return null;
+        }
+        try {
+            return java.time.LocalDate.parse(data.getString(key).trim());
+        } catch (java.time.format.DateTimeParseException e) {
+            add(INVALID_DATE);
+            return null;
+        }
+    }
+
+    /**
+     * DRF JSONField: JSON bodies pass the value through; form-data strings are parsed as JSON.
+     *
+     * @return the parsed value, or {@code fallback} when absent
+     */
+    public Object json(RequestData data, String key, Object fallback, tools.jackson.databind.ObjectMapper mapper) {
+        if (!data.has(key)) {
+            return fallback;
+        }
+        Object raw = data.get(key);
+        if (raw instanceof String s && !data.isJson()) {
+            try {
+                return mapper.readValue(s, Object.class);
+            } catch (Exception e) {
+                add("Value must be valid JSON.");
+                return fallback;
+            }
+        }
+        return raw;
+    }
+
     /** DRF TimeField accepting HH:MM or HH:MM:SS. */
     public java.time.LocalTime time(RequestData data, String key, boolean required) {
         if (!data.has(key) || data.get(key) == null) {

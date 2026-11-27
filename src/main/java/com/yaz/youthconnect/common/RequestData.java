@@ -24,6 +24,7 @@ public class RequestData {
     private final Map<String, Object> values;
     private final Map<String, List<String>> multiValues;
     private final Map<String, MultipartFile> files;
+    private boolean json;
 
     public RequestData(Map<String, Object> values, Map<String, List<String>> multiValues,
                        Map<String, MultipartFile> files) {
@@ -36,8 +37,16 @@ public class RequestData {
         return new RequestData(new LinkedHashMap<>(), null, null);
     }
 
+    /** Data that came from a JSON body (values keep their JSON types). */
     public static RequestData of(Map<String, Object> values) {
-        return new RequestData(new LinkedHashMap<>(values), null, null);
+        RequestData d = new RequestData(new LinkedHashMap<>(values), null, null);
+        d.json = true;
+        return d;
+    }
+
+    /** True when the body was JSON (not multipart / url-encoded form data). */
+    public boolean isJson() {
+        return json;
     }
 
     /** {@code key in request.data} */
