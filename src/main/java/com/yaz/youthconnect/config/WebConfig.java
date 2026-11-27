@@ -42,5 +42,7 @@ public class WebConfig implements WebMvcConfigurer {
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         String location = mediaStorage.getRoot().toUri().toString();
         registry.addResourceHandler("/media/**").addResourceLocations(location.endsWith("/") ? location : location + "/");
+        // Django STATIC_URL (e.g. /static/certificates/certificate.png)
+        registry.addResourceHandler("/static/**").addResourceLocations("classpath:/static/");
     }
 }

@@ -100,6 +100,16 @@ To call protected endpoints, log in, copy `data.access`, click **Authorize** and
 | CRUD | `/api/v1/admin/scholarships/`, `/api/v1/admin/ngo-grants/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: opportunity_management |
 | CRUD | `/api/v1/admin/services/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: dial_a_service |
 | GET · DELETE | `/api/v1/admin/dial-service-requests/` · `{pk}/` | admin: dial_a_service |
+| GET | `/api/v1/courses/`, `courses/{pk}/`, `courses/{course_id}/modules/` | user |
+| GET | `/api/v1/courses/{course_id}/quiz/`, `/api/v1/modules/{module_id}/quiz/` | user |
+| POST | `/api/v1/quiz/submit/` | user |
+| GET | `/api/v1/courses/{course_id}/progress/`, `/api/v1/quiz/history/`, `/api/v1/course-status/` | user |
+| POST | `/api/v1/courses/{course_id}/restart/` | user |
+| GET | `/api/v1/certificates/`, `/api/v1/certificates/{certificate_id}/pdf/` | user |
+| GET · DELETE | `/api/v1/chat/messages/` · `/api/v1/chat/delete/` | user |
+| POST | `/api/v1/chatbot/message/` (`"stream": true` → `text/event-stream`) | user |
+| CRUD | `/api/v1/admin/courses/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: course_management |
+| CRUD | `/api/v1/admin/courses/{course_id}/modules/`, `/api/v1/admin/modules/{pk}/` (+ `toggle-status/`) | admin: course_management |
 
 "CRUD" = list (GET) + create (POST) on the collection; GET / PUT / PATCH / DELETE on `{pk}/`.
 "admin: X" = superuser, or active staff with the X module permission for that HTTP method.
@@ -132,12 +142,26 @@ Errors: `{ "success": false, "message": "...", "status_code": 400 }`.
   Provinces, districts and quiz categories must already be in the database. On an empty database the
   helpline row and its four social links are created automatically.
 
+## AI features (OpenAI)
+
+Set `OPENAI_API_KEY`. The model defaults to `gpt-3.5-turbo` (what the Django app used); change it
+with `OPENAI_MODEL`.
+
+- **Health chatbot** (`/api/v1/chatbot/message/`): same system prompt, health-keyword scope check,
+  content filter and 10-message context window as the Django service.
+- **Quiz generation**: when a user opens a course (15 questions) or module (10 questions) quiz and
+  fewer unseen questions are left, new ones are generated and stored. A user's seen-question history
+  is cleared after 200 questions.
+
 ## Project layout
 
 ```
 src/main/java/com/yaz/youthconnect
+├── ai/         OpenAI client, health chatbot, quiz question generator
+├── chat/       Chat + messages (one chat per user)
 ├── common/     Response envelope, errors, validators, pagination, DRF-style CRUD/search helpers, media storage
 ├── config/     Security, CORS, Swagger/OpenAPI, web config
+├── courses/    Courses, modules, quizzes, attempts, progress, certificates (PDFBox)
 ├── content/    Helpline, knowledge base, quotes, words, FAQs (admin + app endpoints)
 ├── dialaservice/ Service categories, dial-a-service requests, admin email notification
 ├── integrations/ Email (SMTP + Thymeleaf templates), SMS (Twilio REST)
@@ -160,5 +184,5 @@ The port is delivered in phases, each pushed as its own commit:
 | 2 | Users & auth: `/api/v1/auth/*`, email + SMS (Twilio) OTP | ✅ |
 | 3 | Content: knowledge base, quotes, words, FAQs, helpline + social links, image upload, user management, provinces/districts, service locators, `/details/`, likes & bookmarks | ✅ |
 | 4 | Quizzes & leaderboard, jobs, scholarships, NGO grants (+ pins), services, dial-a-service (+ admin email) | ✅ |
-| 5 | Courses, modules, course/module quizzes, progress, certificates, OpenAI chatbot & quiz generation | ⏳ |
+| 5 | Courses, modules, course/module quizzes (AI-generated), progress, certificates (PDF), OpenAI health chatbot | ✅ |
 | 6 | Device tokens, medication reminders + scheduler, Firebase push, dashboard, staff permissions, Docker | ⏳ |

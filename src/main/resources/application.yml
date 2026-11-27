@@ -66,6 +66,9 @@ app:
     phone-number: ${TWILIO_PHONE_NUMBER:}
   openai:
     api-key: ${OPENAI_API_KEY:}
+    # Same model the Django app used; override with OPENAI_MODEL.
+    model: ${OPENAI_MODEL:gpt-3.5-turbo}
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
   firebase:
     credentials-path: ${FIREBASE_CREDENTIALS_PATH:firebase-credentials.json}
 
