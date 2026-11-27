@@ -7,6 +7,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
+import com.yaz.youthconnect.common.Activatable;
 import com.yaz.youthconnect.common.BaseEntity;
 
 import lombok.Getter;
@@ -17,7 +18,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "users_user")
-public class User extends BaseEntity {
+public class User extends BaseEntity implements Activatable {
 
     public static final String GENDER_MALE = "male";
     public static final String GENDER_FEMALE = "female";

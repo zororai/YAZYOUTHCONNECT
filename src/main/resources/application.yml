@@ -15,7 +15,9 @@ spring:
     password: ${DATABASES_PASSWORD:}
 
   jpa:
-    open-in-view: false
+    # Like Django: related objects load lazily anywhere in the request, autocommit
+    # per statement; multi-step writes use @Transactional.
+    open-in-view: true
     hibernate:
       # "update" creates/extends tables. Use "none" or "validate" when pointing
       # at the existing production database created by the Django app.

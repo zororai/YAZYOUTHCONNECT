@@ -79,6 +79,14 @@ public class MediaStorage {
         return dir + candidate;
     }
 
+    /** Apply an {@link FieldErrors.ImageUpdate}: returns the name to store (unchanged, new, or null). */
+    public String apply(FieldErrors.ImageUpdate update, String current, String uploadTo) {
+        if (update == null || !update.change()) {
+            return current;
+        }
+        return update.file() == null ? null : save(update.file(), uploadTo);
+    }
+
     public void delete(String name) {
         if (name == null || name.isBlank()) {
             return;

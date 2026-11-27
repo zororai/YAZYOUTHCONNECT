@@ -38,8 +38,8 @@ public class ApiException extends RuntimeException {
         return new ApiException(404, message);
     }
 
-    /** Same text DRF's generic views return for a missing object. */
+    /** Same text DRF's generic views (get_object_or_404) return. */
     public static ApiException notFound() {
-        return new ApiException(404, "No record found.");
+        return new ApiException(404, "Not found.");
     }
 }

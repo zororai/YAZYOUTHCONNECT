@@ -73,6 +73,24 @@ To call protected endpoints, log in, copy `data.access`, click **Authorize** and
 | POST | `/api/v1/auth/send-otp/` | public |
 | POST | `/api/v1/auth/reset-password/` | public |
 | DELETE | `/api/v1/delete-account/` | user |
+| GET | `/api/v1/details/` | user |
+| POST | `/api/v1/quotes/bookmarks/{quote_id}/` | user |
+| POST | `/api/v1/quotes/likes/{quote_id}/` | user |
+| POST | `/api/v1/knowledge-base/topics/likes/{topic_id}/` | user |
+| POST | `/api/v1/admin/upload-image/` | superuser |
+| GET | `/api/v1/admin/users/` · `users/download-csv/` | admin: user_management |
+| PUT/PATCH | `/api/v1/admin/users/{pk}/toggle-status/` | admin: user_management |
+| GET · PUT | `/api/v1/admin/helplines/` · `helplines/update/` | admin: helpline_management |
+| CRUD | `/api/v1/admin/knowledge-base/categories/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: knowledge_base |
+| CRUD | `/api/v1/admin/knowledge-base/topics/` (+ `{category_id}/list/`, `{pk}/`, `{pk}/toggle-status/`) | admin: knowledge_base |
+| CRUD | `/api/v1/admin/quotes/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: quote_management |
+| CRUD | `/api/v1/admin/words/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: word_management |
+| CRUD | `/api/v1/admin/faqs-categories/`, `/api/v1/admin/faqs/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: faq_management |
+| GET | `/api/v1/admin/provinces/`, `districts/`, `provinces-with-districts/` | admin: service_locator |
+| CRUD | `/api/v1/admin/service-locators/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: service_locator |
+
+"CRUD" = list (GET) + create (POST) on the collection; GET / PUT / PATCH / DELETE on `{pk}/`.
+"admin: X" = superuser, or active staff with the X module permission for that HTTP method.
 
 ## Response format
 
@@ -98,15 +116,20 @@ Errors: `{ "success": false, "message": "...", "status_code": 400 }`.
 - Uploaded files are stored as relative paths under `MEDIA_ROOT` and served at `/media/...`.
 - When pointing at the existing production database, set `JPA_DDL_AUTO=none` (or `validate`).
 - JWTs issued by the Django app are **not** accepted; users log in again once.
+- Data the Django app managed only through Django admin (`/secret-admin/`) has no API here.
+  Provinces and districts must already be in the database. On an empty database the
+  helpline row and its four social links are created automatically.
 
 ## Project layout
 
 ```
 src/main/java/com/yaz/youthconnect
-├── common/     Response envelope, errors, validators, pagination, request parsing, media storage
+├── common/     Response envelope, errors, validators, pagination, DRF-style CRUD/search helpers, media storage
 ├── config/     Security, CORS, Swagger/OpenAPI, web config
+├── content/    Helpline, knowledge base, quotes, words, FAQs (admin + app endpoints)
 ├── integrations/ Email (SMTP + Thymeleaf templates), SMS (Twilio REST)
-├── security/   JWT service + filter, Django-compatible password encoder
+├── locations/  Provinces, districts, service locators
+├── security/   JWT service + filter, Django-compatible password encoder, admin module permissions
 ├── staff/      Staff members + per-module permissions
 └── users/      Users, OTP, /api/v1/auth/* and /api/v1/delete-account/
 ```
@@ -119,7 +142,7 @@ The port is delivered in phases, each pushed as its own commit:
 |---|---|---|
 | 1 | Foundation: project, config, Swagger, response envelope, errors, pagination, JWT security | ✅ |
 | 2 | Users & auth: `/api/v1/auth/*`, email + SMS (Twilio) OTP | ✅ |
-| 3 | Content: knowledge base, quotes, words, FAQs, helplines, social links, image upload | ⏳ |
-| 4 | Quizzes & leaderboard, jobs, scholarships, NGO grants, services, dial-a-service, service locator | ⏳ |
+| 3 | Content: knowledge base, quotes, words, FAQs, helpline + social links, image upload, user management, provinces/districts, service locators, `/details/`, likes & bookmarks | ✅ |
+| 4 | Quizzes & leaderboard, jobs, scholarships, NGO grants (+ bookmarks), services, dial-a-service | ⏳ |
 | 5 | Courses, modules, course/module quizzes, progress, certificates, OpenAI chatbot & quiz generation | ⏳ |
 | 6 | Device tokens, medication reminders + scheduler, Firebase push, dashboard, staff permissions, Docker | ⏳ |

@@ -19,6 +19,7 @@ public final class ApiResponse {
 
     private final Map<String, Object> body = new LinkedHashMap<>();
     private int httpStatus;
+    private boolean includeStatusCode = true;
 
     private ApiResponse(boolean success, int statusCode) {
         body.put("success", success);
@@ -55,13 +56,24 @@ public final class ApiResponse {
         return this;
     }
 
+    /**
+     * Many Django admin views return only {success, message, data} with no
+     * "status_code" key; call this to reproduce that shape exactly.
+     */
+    public ApiResponse withoutStatusCode() {
+        this.includeStatusCode = false;
+        return this;
+    }
+
     public ResponseEntity<Object> build(int statusCodeInBody) {
         Map<String, Object> ordered = new LinkedHashMap<>();
         ordered.put("success", body.get("success"));
         if (body.containsKey("message")) {
             ordered.put("message", body.get("message"));
         }
-        ordered.put("status_code", statusCodeInBody);
+        if (includeStatusCode) {
+            ordered.put("status_code", statusCodeInBody);
+        }
         body.forEach((k, v) -> {
             if (!ordered.containsKey(k)) {
                 ordered.put(k, v);
@@ -90,5 +102,15 @@ public final class ApiResponse {
 
     public static ResponseEntity<Object> error(int status, String message) {
         return failure(status).message(message).build();
+    }
+
+    /** Django admin style: {"success": true, "message": ..., "data": ...} (no status_code). */
+    public static ResponseEntity<Object> admin(int status, String message, Object data) {
+        return success(status).message(message).data(data).withoutStatusCode().build();
+    }
+
+    /** Django admin style without data: {"success": true, "message": ...}. */
+    public static ResponseEntity<Object> admin(int status, String message) {
+        return success(status).message(message).withoutStatusCode().build();
     }
 }

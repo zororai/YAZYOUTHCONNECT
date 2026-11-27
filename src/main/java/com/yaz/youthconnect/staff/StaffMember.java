@@ -13,6 +13,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
+import com.yaz.youthconnect.common.Activatable;
 import com.yaz.youthconnect.common.BaseEntity;
 import com.yaz.youthconnect.users.User;
 
@@ -24,7 +25,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "staff_member")
-public class StaffMember extends BaseEntity {
+public class StaffMember extends BaseEntity implements Activatable {
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
