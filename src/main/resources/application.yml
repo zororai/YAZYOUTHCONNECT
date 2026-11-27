@@ -71,6 +71,9 @@ app:
     base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
   firebase:
     credentials-path: ${FIREBASE_CREDENTIALS_PATH:firebase-credentials.json}
+  scheduler:
+    # Medication reminder job every 5 minutes (replaces Celery beat + worker + Redis).
+    enabled: ${SCHEDULER_ENABLED:true}
 
 springdoc:
   api-docs:

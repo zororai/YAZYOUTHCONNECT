@@ -1,0 +1,44 @@
+# Youth Connect - Java API + MySQL.
+# Values in ${...} come from the .env file next to this file (see .env.example).
+# The Celery worker, beat and Redis of the Django stack are not needed:
+# the medication reminder job runs inside the API (every 5 minutes).
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DATABASES_NAME}
+      MYSQL_USER: ${DATABASES_USER}
+      MYSQL_PASSWORD: ${DATABASES_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DATABASES_PASSWORD}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DATABASES_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASES_HOST: db
+      MEDIA_ROOT: /app/media
+      FIREBASE_CREDENTIALS_PATH: /app/firebase-credentials.json
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./media:/app/media
+      # Place firebase-credentials.json next to this file, or remove this line
+      # if you are not using push notifications.
+      - ./firebase-credentials.json:/app/firebase-credentials.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

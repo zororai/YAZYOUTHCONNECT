@@ -1,0 +1,9 @@
+target/
+data/
+media/
+.git/
+.idea/
+.vscode/
+*.iml
+.env
+firebase-credentials.json

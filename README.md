@@ -46,6 +46,17 @@ ADMIN_BOOTSTRAP_EMAIL=admin@example.com
 ADMIN_BOOTSTRAP_PASSWORD=change-me
 ```
 
+### Docker (API + MySQL)
+
+```bash
+cp .env.example .env   # fill in the values
+docker compose up -d --build
+```
+
+The Django stack needed Redis, a Celery worker and Celery beat for medication reminders.
+Here the reminder job runs inside the API every 5 minutes (`SCHEDULER_ENABLED=true`).
+Push notifications use `firebase-credentials.json` (`FIREBASE_CREDENTIALS_PATH`).
+
 ### Tests
 
 ```bash
@@ -60,7 +71,7 @@ ADMIN_BOOTSTRAP_PASSWORD=change-me
 Groups in the top-right dropdown: *all*, *auth*, *mobile-app*, *admin-panel*.
 To call protected endpoints, log in, copy `data.access`, click **Authorize** and paste it.
 
-## Endpoints so far
+## Endpoints
 
 | Method | Path | Auth |
 |---|---|---|
@@ -110,6 +121,14 @@ To call protected endpoints, log in, copy `data.access`, click **Authorize** and
 | POST | `/api/v1/chatbot/message/` (`"stream": true` → `text/event-stream`) | user |
 | CRUD | `/api/v1/admin/courses/` (+ `{pk}/`, `{pk}/toggle-status/`) | admin: course_management |
 | CRUD | `/api/v1/admin/courses/{course_id}/modules/`, `/api/v1/admin/modules/{pk}/` (+ `toggle-status/`) | admin: course_management |
+| POST | `/api/v1/device-tokens/` | user |
+| DELETE | `/api/v1/device-tokens/delete/` | user |
+| POST | `/api/v1/medication-reminders/` | user |
+| GET / PUT / PATCH / DELETE | `/api/v1/medication-reminders/{pk}/` | user |
+| GET | `/api/v1/medication-notifications/` (`?is_read`) | user |
+| GET | `/api/v1/admin/dashboard/` (`?year`, `?chart_type`) | superuser |
+| CRUD | `/api/v1/admin/staff/` (+ `{pk}/`, `{pk}/toggle-status/`) | superuser |
+| GET | `/api/v1/admin/staff/permissions/` | staff |
 
 "CRUD" = list (GET) + create (POST) on the collection; GET / PUT / PATCH / DELETE on `{pk}/`.
 "admin: X" = superuser, or active staff with the X module permission for that HTTP method.
@@ -164,19 +183,20 @@ src/main/java/com/yaz/youthconnect
 ├── courses/    Courses, modules, quizzes, attempts, progress, certificates (PDFBox)
 ├── content/    Helpline, knowledge base, quotes, words, FAQs (admin + app endpoints)
 ├── dialaservice/ Service categories, dial-a-service requests, admin email notification
-├── integrations/ Email (SMTP + Thymeleaf templates), SMS (Twilio REST)
+├── integrations/ Email (SMTP + Thymeleaf templates), SMS (Twilio REST), Firebase Cloud Messaging
 ├── locations/  Provinces, districts, service locators
 ├── opportunities/ Jobs (+ pins), scholarships, NGO grants
 ├── quiz/       Quiz categories, questions, options, scores, leaderboard
-├── reminders/  Medication reminders (entity; endpoints in phase 6)
+├── reminders/  Device tokens, medication reminders + 5-minute scheduler, notifications
 ├── security/   JWT service + filter, Django-compatible password encoder, admin module permissions
-├── staff/      Staff members + per-module permissions
+├── staff/      Staff members, per-module permissions, admin dashboard
 └── users/      Users, OTP, /api/v1/auth/* and /api/v1/delete-account/
 ```
 
 ## Build phases
 
-The port is delivered in phases, each pushed as its own commit:
+The port was delivered in phases, each pushed as its own commit. All 104 endpoints of the
+Django API are implemented with the same paths.
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -185,4 +205,4 @@ The port is delivered in phases, each pushed as its own commit:
 | 3 | Content: knowledge base, quotes, words, FAQs, helpline + social links, image upload, user management, provinces/districts, service locators, `/details/`, likes & bookmarks | ✅ |
 | 4 | Quizzes & leaderboard, jobs, scholarships, NGO grants (+ pins), services, dial-a-service (+ admin email) | ✅ |
 | 5 | Courses, modules, course/module quizzes (AI-generated), progress, certificates (PDF), OpenAI health chatbot | ✅ |
-| 6 | Device tokens, medication reminders + scheduler, Firebase push, dashboard, staff permissions, Docker | ⏳ |
+| 6 | Device tokens, medication reminders + scheduler, Firebase push, dashboard, staff management, Docker | ✅ |
