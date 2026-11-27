@@ -36,6 +36,22 @@ Set the same environment variables the Django app used (see `.env.example`), the
 
 The API listens on **http://localhost:8000** (override with `PORT`).
 
+### First admin account
+
+Django used `manage.py createsuperuser`. Here, set these before starting and a
+superuser is created on startup if that email does not exist yet:
+
+```bash
+ADMIN_BOOTSTRAP_EMAIL=admin@example.com
+ADMIN_BOOTSTRAP_PASSWORD=change-me
+```
+
+### Tests
+
+```bash
+./mvnw test
+```
+
 ## Swagger / API docs
 
 - Swagger UI: **http://localhost:8000/swagger-ui.html**
@@ -43,6 +59,20 @@ The API listens on **http://localhost:8000** (override with `PORT`).
 
 Groups in the top-right dropdown: *all*, *auth*, *mobile-app*, *admin-panel*.
 To call protected endpoints, log in, copy `data.access`, click **Authorize** and paste it.
+
+## Endpoints so far
+
+| Method | Path | Auth |
+|---|---|---|
+| POST | `/api/v1/auth/register/` | public |
+| POST | `/api/v1/auth/login/` | public |
+| POST | `/api/v1/auth/admin-login/` | public |
+| GET / PUT | `/api/v1/auth/profile/` | user |
+| POST | `/api/v1/auth/change-password/` | user |
+| POST | `/api/v1/auth/otp-verify/` | public |
+| POST | `/api/v1/auth/send-otp/` | public |
+| POST | `/api/v1/auth/reset-password/` | public |
+| DELETE | `/api/v1/delete-account/` | user |
 
 ## Response format
 
@@ -75,8 +105,10 @@ Errors: `{ "success": false, "message": "...", "status_code": 400 }`.
 src/main/java/com/yaz/youthconnect
 ├── common/     Response envelope, errors, validators, pagination, request parsing, media storage
 ├── config/     Security, CORS, Swagger/OpenAPI, web config
+├── integrations/ Email (SMTP + Thymeleaf templates), SMS (Twilio REST)
 ├── security/   JWT service + filter, Django-compatible password encoder
-└── users/      User entity (auth endpoints arrive in phase 2)
+├── staff/      Staff members + per-module permissions
+└── users/      Users, OTP, /api/v1/auth/* and /api/v1/delete-account/
 ```
 
 ## Build phases
@@ -86,7 +118,7 @@ The port is delivered in phases, each pushed as its own commit:
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Foundation: project, config, Swagger, response envelope, errors, pagination, JWT security | ✅ |
-| 2 | Users & auth: `/api/v1/auth/*`, email + SMS (Twilio) OTP | ⏳ |
+| 2 | Users & auth: `/api/v1/auth/*`, email + SMS (Twilio) OTP | ✅ |
 | 3 | Content: knowledge base, quotes, words, FAQs, helplines, social links, image upload | ⏳ |
 | 4 | Quizzes & leaderboard, jobs, scholarships, NGO grants, services, dial-a-service, service locator | ⏳ |
 | 5 | Courses, modules, course/module quizzes, progress, certificates, OpenAI chatbot & quiz generation | ⏳ |

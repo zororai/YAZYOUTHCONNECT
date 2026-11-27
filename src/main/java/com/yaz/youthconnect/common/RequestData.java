@@ -87,6 +87,12 @@ public class RequestData {
         return false;
     }
 
+    /** Present but null or an empty/whitespace string. */
+    public boolean isBlankValue(String key) {
+        Object v = values.get(key);
+        return v == null || (v instanceof String s && s.isBlank());
+    }
+
     public String getString(String key) {
         Object v = values.get(key);
         if (v == null) {

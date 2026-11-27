@@ -7,6 +7,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+  # No real SMTP in tests: the connection is refused at once and the error is logged.
+  mail:
+    host: localhost
+    port: 2525
 app:
   media:
     root: target/test-media
